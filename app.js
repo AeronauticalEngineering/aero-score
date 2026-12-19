@@ -1,10 +1,14 @@
 const API_URL = 'https://script.google.com/macros/s/AKfycbyDmT2VgLvVKMjztelDKNkFoakcF_Ns-8O-g7Hx-xgnVWtBli57QRmB29p9Qy8KzSpW/exec';
 
-const CACHE_KEY = 'score_interview_by_program_v2';
+const CACHE_KEY = 'score_interview_by_program_v3';
 
 
 
 const PROGRAMS = ['PAE', 'ANE'];
+
+const STANDARD_RESULTS = ['ผ่าน', 'ไม่ผ่าน', 'ขาดสอบ'];
+
+
 
 let activeProgram = 'PAE';
 
@@ -17,6 +21,8 @@ let filteredData = [];
 
 
 // routeFilter: 'ALL' | 'HAS_ROUTE' | 'NO_ROUTE'
+
+// result: '' | 'ผ่าน' | 'ไม่ผ่าน' | 'ขาดสอบ' | ...
 
 const filtersByProgram = {
 
@@ -51,6 +57,8 @@ const els = {
   searchInput: document.getElementById('searchInput'),
 
   filterResult: document.getElementById('filterResult'),
+
+  resultButtons: document.querySelectorAll('.result-btn'),
 
   categoryChips: document.getElementById('categoryChips'),
 
@@ -152,11 +160,37 @@ function bindEvents() {
 
 
 
+  // Dropdown ผลสอบ
+
   els.filterResult.addEventListener('change', () => {
 
     filtersByProgram[activeProgram].result = els.filterResult.value;
 
+    syncResultButtons();
+
     applyFilters();
+
+  });
+
+
+
+  // ปุ่มกดด่วน ผลสอบ: ทั้งหมด / ผ่าน / ไม่ผ่าน / ขาดสอบ
+
+  els.resultButtons.forEach((btn) => {
+
+    btn.addEventListener('click', () => {
+
+      const value = btn.dataset.result || '';
+
+      filtersByProgram[activeProgram].result = value;
+
+      els.filterResult.value = value;
+
+      syncResultButtons();
+
+      applyFilters();
+
+    });
 
   });
 
@@ -320,11 +354,17 @@ function getProgramOptions(prog) {
 
 
 
-  const results = meta.results?.length
+  const dynamicResults = meta.results?.length
 
     ? meta.results
 
     : uniqueSorted(items.map((d) => d.result).filter((v) => v && v !== '-'));
+
+
+
+  // รวมค่าผลสอบมาตรฐาน (ผ่าน, ไม่ผ่าน, ขาดสอบ) ไว้เสมอ
+
+  const results = Array.from(new Set([...STANDARD_RESULTS, ...dynamicResults]));
 
 
 
@@ -365,6 +405,66 @@ function syncProgramUI() {
   els.activeProgramBadge.textContent = activeProgram;
 
   els.activeProgramDesc.textContent = `Dashboard แยกเฉพาะหลักสูตร ${activeProgram} (${sheetName})`;
+
+}
+
+
+
+function syncResultButtons() {
+
+  const current = filtersByProgram[activeProgram].result || '';
+
+  els.resultButtons.forEach((btn) => {
+
+    const val = btn.dataset.result || '';
+
+    const isActive = val === current;
+
+
+
+    if (isActive) {
+
+      if (val === 'ผ่าน') {
+
+        btn.className = 'result-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-emerald-600 text-white shadow-xs transition';
+
+      } else if (val === 'ไม่ผ่าน') {
+
+        btn.className = 'result-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-rose-600 text-white shadow-xs transition';
+
+      } else if (val === 'ขาดสอบ') {
+
+        btn.className = 'result-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-amber-500 text-white shadow-xs transition';
+
+      } else {
+
+        btn.className = 'result-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-navy-800 text-white shadow-xs transition';
+
+      }
+
+    } else {
+
+      if (val === 'ผ่าน') {
+
+        btn.className = 'result-btn px-4 py-1.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 hover:bg-emerald-100 transition';
+
+      } else if (val === 'ไม่ผ่าน') {
+
+        btn.className = 'result-btn px-4 py-1.5 rounded-full text-xs font-medium bg-rose-50 text-rose-700 hover:bg-rose-100 transition';
+
+      } else if (val === 'ขาดสอบ') {
+
+        btn.className = 'result-btn px-4 py-1.5 rounded-full text-xs font-medium bg-amber-50 text-amber-700 hover:bg-amber-100 transition';
+
+      } else {
+
+        btn.className = 'result-btn px-4 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
+
+      }
+
+    }
+
+  });
 
 }
 
@@ -421,6 +521,8 @@ function renderFiltersForActiveProgram() {
   });
 
 
+
+  syncResultButtons();
 
   syncRouteButtons();
 
@@ -500,7 +602,7 @@ function applyFilters() {
 
   filteredData = programItems.filter((item) => {
 
-    if (state.result && item.result !== state.result) return false;
+    if (state.result && String(item.result || '').trim() !== state.result) return false;
 
 
 
@@ -556,9 +658,11 @@ function renderKPI(items, sheetTotal) {
 
   const evaluated = total - pending;
 
-  const pass = items.filter((d) => d.result === 'ผ่าน').length;
+  const pass = items.filter((d) => String(d.result || '').trim() === 'ผ่าน').length;
 
-  const fail = items.filter((d) => d.result === 'ไม่ผ่าน').length;
+  const fail = items.filter((d) => String(d.result || '').trim() === 'ไม่ผ่าน').length;
+
+  const absent = items.filter((d) => String(d.result || '').trim() === 'ขาดสอบ').length;
 
 
 
@@ -578,7 +682,7 @@ function renderKPI(items, sheetTotal) {
 
   els.kpiPass.textContent = pass.toLocaleString('th-TH');
 
-  els.kpiFail.textContent = `ไม่ผ่าน: ${fail} คน`;
+  els.kpiFail.textContent = `ไม่ผ่าน: ${fail} · ขาดสอบ: ${absent}`;
 
   els.kpiAvg.textContent = avg;
 
@@ -774,11 +878,15 @@ function exportActiveProgramCsv() {
 
 function getResultBadgeClass(result) {
 
-  if (result === 'ผ่าน') return 'bg-emerald-100 text-emerald-800';
+  const val = String(result || '').trim();
 
-  if (result === 'ไม่ผ่าน') return 'bg-rose-100 text-rose-800';
+  if (val === 'ผ่าน') return 'bg-emerald-100 text-emerald-800';
 
-  if (result === 'ประเมินแล้ว') return 'bg-sky-100 text-sky-800';
+  if (val === 'ไม่ผ่าน') return 'bg-rose-100 text-rose-800';
+
+  if (val === 'ขาดสอบ') return 'bg-amber-100 text-amber-800';
+
+  if (val === 'ประเมินแล้ว') return 'bg-sky-100 text-sky-800';
 
   return 'bg-slate-100 text-slate-600';
 
