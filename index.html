@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SCORE INTERVIEW | Dashboard ผลคะแนนสัมภาษณ์</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Sarabun', 'sans-serif'] },
+          colors: {
+            navy: {
+              900: '#0A1926',
+              800: '#0F2537',
+              700: '#1A3A54',
+            },
+            aero: {
+              500: '#F97316',
+              600: '#EA580C',
+              50: '#FFF7ED',
+            },
+          },
+        },
+      },
+    };
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+  <!-- Header -->
+  <header class="bg-navy-800 text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-aero-500 flex items-center justify-center font-bold text-lg shadow">
+          AE
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold tracking-wide">SCORE INTERVIEW DASHBOARD</h1>
+          <p class="text-xs text-slate-300">กองวิชาวิศวกรรมการบิน · หลักสูตร PAE &amp; ANE</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <span id="lastUpdated" class="text-xs text-slate-300 hidden sm:inline">กำลังโหลด...</span>
+        <button
+          id="btnExportCsv"
+          type="button"
+          class="px-3.5 py-2 rounded-lg bg-navy-700 hover:bg-navy-900 border border-slate-600 text-white text-sm font-medium transition"
+        >
+          Export CSV
+        </button>
+        <button
+          id="btnRefresh"
+          type="button"
+          class="px-3.5 py-2 rounded-lg bg-aero-500 hover:bg-aero-600 active:scale-[0.99] text-white text-sm font-semibold transition flex items-center gap-1.5"
+        >
+          <span>↻</span>
+          <span>รีเฟรช</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6 flex-1">
+    <!-- KPI Cards -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm border-l-4 border-l-navy-800">
+        <p class="text-xs font-medium text-slate-500">ผู้สมัครทั้งหมด (ตามตัวกรอง)</p>
+        <p id="kpiTotal" class="text-2xl sm:text-3xl font-bold text-navy-800 mt-1">-</p>
+        <p id="kpiBreakdown" class="text-xs text-slate-400 mt-1">PAE: - · ANE: -</p>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm border-l-4 border-l-aero-500">
+        <p class="text-xs font-medium text-slate-500">ประเมินแล้ว / รอประเมิน</p>
+        <p id="kpiEvaluated" class="text-2xl sm:text-3xl font-bold text-aero-600 mt-1">-</p>
+        <p id="kpiPending" class="text-xs text-slate-400 mt-1">รอประเมิน: - คน</p>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm border-l-4 border-l-emerald-600">
+        <p class="text-xs font-medium text-slate-500">ผ่าน / ไม่ผ่าน</p>
+        <p id="kpiPass" class="text-2xl sm:text-3xl font-bold text-emerald-700 mt-1">-</p>
+        <p id="kpiFail" class="text-xs text-slate-400 mt-1">ไม่ผ่าน: - คน</p>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm border-l-4 border-l-sky-600">
+        <p class="text-xs font-medium text-slate-500">คะแนนสัมภาษณ์เฉลี่ย</p>
+        <p id="kpiAvg" class="text-2xl sm:text-3xl font-bold text-sky-700 mt-1">-</p>
+        <p class="text-xs text-slate-400 mt-1">เฉพาะผู้ที่ประเมินแล้ว</p>
+      </div>
+    </section>
+
+    <!-- Filter Bar -->
+    <section class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm space-y-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+        <div class="sm:col-span-2">
+          <label for="searchInput" class="block text-xs font-semibold text-slate-600 mb-1">ค้นหา</label>
+          <input
+            id="searchInput"
+            type="text"
+            placeholder="ชื่อ-สกุล, รหัสผู้สมัคร, คิว, โต๊ะ, กรรมการ..."
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-aero-500"
+          />
+        </div>
+
+        <div>
+          <label for="filterProgram" class="block text-xs font-semibold text-slate-600 mb-1">หลักสูตร</label>
+          <select id="filterProgram" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-aero-500">
+            <option value="">ทั้งหมด</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="filterCategory" class="block text-xs font-semibold text-slate-600 mb-1">ประเภท</label>
+          <select id="filterCategory" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-aero-500">
+            <option value="">ทั้งหมด</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="filterRoute" class="block text-xs font-semibold text-slate-600 mb-1">เส้นทาง</label>
+          <select id="filterRoute" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-aero-500">
+            <option value="">ทั้งหมด</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="filterResult" class="block text-xs font-semibold text-slate-600 mb-1">ผลสอบ</label>
+          <select id="filterResult" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-aero-500">
+            <option value="">ทั้งหมด</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+        <div id="resultSummary">กำลังเตรียมข้อมูล...</div>
+        <button id="btnResetFilters" type="button" class="text-aero-600 hover:underline font-medium">
+          ล้างตัวกรองทั้งหมด
+        </button>
+      </div>
+    </section>
+
+    <!-- Error / Loading Banner -->
+    <div id="alertBox" class="hidden rounded-xl px-4 py-3 text-sm font-medium border"></div>
+
+    <!-- Table -->
+    <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm text-left border-collapse">
+          <thead class="bg-navy-800 text-white text-xs uppercase tracking-wider">
+            <tr>
+              <th class="px-4 py-3.5">รหัส / คิว</th>
+              <th class="px-4 py-3.5">ชื่อ-สกุล</th>
+              <th class="px-4 py-3.5">หลักสูตร</th>
+              <th class="px-4 py-3.5">ประเภท</th>
+              <th class="px-4 py-3.5 text-center">ข้อเขียน</th>
+              <th class="px-4 py-3.5 text-center">สัมภาษณ์</th>
+              <th class="px-4 py-3.5">เส้นทาง</th>
+              <th class="px-4 py-3.5 text-center">ผลสอบ</th>
+              <th class="px-4 py-3.5 text-center">รายละเอียด</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody" class="divide-y divide-slate-100">
+            <tr>
+              <td colspan="9" class="px-4 py-10 text-center text-slate-400">กำลังโหลดข้อมูลจาก Google Sheets...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- Detail Modal -->
+  <div id="detailModal" class="fixed inset-0 z-50 hidden bg-navy-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="bg-navy-800 text-white px-5 py-4 flex items-start justify-between gap-4">
+        <div>
+          <span id="modalBadge" class="inline-block text-xs font-semibold px-2.5 py-0.5 rounded-full bg-aero-500 text-white mb-1">-</span>
+          <h2 id="modalTitle" class="text-lg font-bold">-</h2>
+          <p id="modalSubtitle" class="text-xs text-slate-300">-</p>
+        </div>
+        <button id="btnCloseModal" type="button" class="text-slate-300 hover:text-white text-2xl leading-none px-1">
+          &times;
+        </button>
+      </div>
+
+      <div id="modalBody" class="p-5 overflow-y-auto space-y-5 text-sm"></div>
+
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex justify-end">
+        <button id="btnCloseModalFooter" type="button" class="px-4 py-2 rounded-lg bg-navy-800 hover:bg-navy-900 text-white text-sm font-medium">
+          ปิดหน้าต่าง
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
