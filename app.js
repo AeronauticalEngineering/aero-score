@@ -1,5 +1,5 @@
 // เปลี่ยนเป็น Web App URL ที่ได้จากการ Deploy Google Apps Script (Code.gs)
-const API_URL = 'https://script.google.com/macros/s/YOUR_DEPLOY_ID/exec';
+const API_URL = 'https://script.google.com/macros/s/AKfycbyDmT2VgLvVKMjztelDKNkFoakcF_Ns-8O-g7Hx-xgnVWtBli57QRmB29p9Qy8KzSpW/exec';
 const CACHE_KEY = 'score_interview_cache_v1';
 
 let allData = [];
