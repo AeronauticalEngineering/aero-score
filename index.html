@@ -172,11 +172,11 @@
 
       <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm border-l-4 border-l-emerald-600">
 
-        <p class="text-xs font-medium text-slate-500">ผ่าน / ไม่ผ่าน</p>
+        <p class="text-xs font-medium text-slate-500">ผ่าน / ไม่ผ่าน / ขาดสอบ</p>
 
         <p id="kpiPass" class="text-2xl sm:text-3xl font-bold text-emerald-700 mt-1">-</p>
 
-        <p id="kpiFail" class="text-xs text-slate-400 mt-1">ไม่ผ่าน: - คน</p>
+        <p id="kpiFail" class="text-xs text-slate-400 mt-1">ไม่ผ่าน: - · ขาดสอบ: -</p>
 
       </div>
 
@@ -212,13 +212,61 @@
 
         <div>
 
-          <label for="filterResult" class="block text-xs font-semibold text-slate-600 mb-1">ผลสอบ</label>
+          <label for="filterResult" class="block text-xs font-semibold text-slate-600 mb-1">ผลสอบ (เลือกด่วน)</label>
 
           <select id="filterResult" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-aero-500">
 
             <option value="">ทั้งหมด</option>
 
+            <option value="ผ่าน">ผ่าน</option>
+
+            <option value="ไม่ผ่าน">ไม่ผ่าน</option>
+
+            <option value="ขาดสอบ">ขาดสอบ</option>
+
           </select>
+
+        </div>
+
+      </div>
+
+
+
+      <!-- Quick Result Filter Buttons -->
+
+      <div class="pt-2 border-t border-slate-100 space-y-2">
+
+        <div class="flex flex-wrap items-center justify-between gap-2">
+
+          <span class="text-xs font-bold text-navy-800">กรองตามผลสอบ</span>
+
+        </div>
+
+        <div id="resultToggleGroup" class="inline-flex flex-wrap gap-2">
+
+          <button type="button" data-result="" class="result-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-navy-800 text-white shadow-xs transition">
+
+            ทั้งหมด
+
+          </button>
+
+          <button type="button" data-result="ผ่าน" class="result-btn px-4 py-1.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 hover:bg-emerald-100 transition">
+
+            ผ่าน
+
+          </button>
+
+          <button type="button" data-result="ไม่ผ่าน" class="result-btn px-4 py-1.5 rounded-full text-xs font-medium bg-rose-50 text-rose-700 hover:bg-rose-100 transition">
+
+            ไม่ผ่าน
+
+          </button>
+
+          <button type="button" data-result="ขาดสอบ" class="result-btn px-4 py-1.5 rounded-full text-xs font-medium bg-amber-50 text-amber-700 hover:bg-amber-100 transition">
+
+            ขาดสอบ
+
+          </button>
 
         </div>
 
