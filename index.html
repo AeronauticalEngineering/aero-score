@@ -142,13 +142,13 @@
 
 
 
-    <!-- KPI Cards -->
+    <!-- KPI Cards (5 การ์ด: ทั้งหมด / ผ่าน / ไม่ผ่าน / ขาดสอบ / คะแนนสัมภาษณ์เฉลี่ย) -->
 
-    <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+    <section class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
 
       <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm border-l-4 border-l-navy-800">
 
-        <p class="text-xs font-medium text-slate-500">ผู้สมัครหลักสูตรนี้ (ตามตัวกรอง)</p>
+        <p class="text-xs font-medium text-slate-500">ทั้งหมด</p>
 
         <p id="kpiTotal" class="text-2xl sm:text-3xl font-bold text-navy-800 mt-1">-</p>
 
@@ -158,37 +158,49 @@
 
 
 
-      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm border-l-4 border-l-aero-500">
-
-        <p class="text-xs font-medium text-slate-500">ประเมินแล้ว / รอประเมิน</p>
-
-        <p id="kpiEvaluated" class="text-2xl sm:text-3xl font-bold text-aero-600 mt-1">-</p>
-
-        <p id="kpiPending" class="text-xs text-slate-400 mt-1">รอประเมิน: - คน</p>
-
-      </div>
-
-
-
       <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm border-l-4 border-l-emerald-600">
 
-        <p class="text-xs font-medium text-slate-500">ผ่าน / ไม่ผ่าน / ขาดสอบ</p>
+        <p class="text-xs font-medium text-slate-500">ผ่าน</p>
 
         <p id="kpiPass" class="text-2xl sm:text-3xl font-bold text-emerald-700 mt-1">-</p>
 
-        <p id="kpiFail" class="text-xs text-slate-400 mt-1">ไม่ผ่าน: - · ขาดสอบ: -</p>
+        <p id="kpiPassPct" class="text-xs text-slate-400 mt-1">0% ของรายการที่แสดง</p>
 
       </div>
 
 
 
-      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm border-l-4 border-l-sky-600">
+      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm border-l-4 border-l-rose-600">
+
+        <p class="text-xs font-medium text-slate-500">ไม่ผ่าน</p>
+
+        <p id="kpiFail" class="text-2xl sm:text-3xl font-bold text-rose-700 mt-1">-</p>
+
+        <p id="kpiFailPct" class="text-xs text-slate-400 mt-1">0% ของรายการที่แสดง</p>
+
+      </div>
+
+
+
+      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm border-l-4 border-l-amber-500">
+
+        <p class="text-xs font-medium text-slate-500">ขาดสอบ</p>
+
+        <p id="kpiAbsent" class="text-2xl sm:text-3xl font-bold text-amber-600 mt-1">-</p>
+
+        <p id="kpiAbsentPct" class="text-xs text-slate-400 mt-1">0% ของรายการที่แสดง</p>
+
+      </div>
+
+
+
+      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm border-l-4 border-l-sky-600 col-span-2 md:col-span-1">
 
         <p class="text-xs font-medium text-slate-500">คะแนนสัมภาษณ์เฉลี่ย</p>
 
         <p id="kpiAvg" class="text-2xl sm:text-3xl font-bold text-sky-700 mt-1">-</p>
 
-        <p class="text-xs text-slate-400 mt-1">เฉพาะหลักสูตรที่เลือก</p>
+        <p class="text-xs text-slate-400 mt-1">เฉพาะผู้ที่มีคะแนน</p>
 
       </div>
 
