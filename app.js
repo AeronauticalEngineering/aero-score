@@ -1,6 +1,6 @@
 const API_URL = 'https://script.google.com/macros/s/AKfycbyDmT2VgLvVKMjztelDKNkFoakcF_Ns-8O-g7Hx-xgnVWtBli57QRmB29p9Qy8KzSpW/exec';
 
-const CACHE_KEY = 'score_interview_by_program_v3';
+const CACHE_KEY = 'score_interview_by_program_v4';
 
 
 
@@ -74,13 +74,17 @@ const els = {
 
   kpiSheetTotal: document.getElementById('kpiSheetTotal'),
 
-  kpiEvaluated: document.getElementById('kpiEvaluated'),
-
-  kpiPending: document.getElementById('kpiPending'),
-
   kpiPass: document.getElementById('kpiPass'),
 
+  kpiPassPct: document.getElementById('kpiPassPct'),
+
   kpiFail: document.getElementById('kpiFail'),
+
+  kpiFailPct: document.getElementById('kpiFailPct'),
+
+  kpiAbsent: document.getElementById('kpiAbsent'),
+
+  kpiAbsentPct: document.getElementById('kpiAbsentPct'),
 
   kpiAvg: document.getElementById('kpiAvg'),
 
@@ -160,8 +164,6 @@ function bindEvents() {
 
 
 
-  // Dropdown ผลสอบ
-
   els.filterResult.addEventListener('change', () => {
 
     filtersByProgram[activeProgram].result = els.filterResult.value;
@@ -173,8 +175,6 @@ function bindEvents() {
   });
 
 
-
-  // ปุ่มกดด่วน ผลสอบ: ทั้งหมด / ผ่าน / ไม่ผ่าน / ขาดสอบ
 
   els.resultButtons.forEach((btn) => {
 
@@ -221,8 +221,6 @@ function bindEvents() {
   });
 
 
-
-  // Single-select เส้นทาง: ALL | HAS_ROUTE | NO_ROUTE
 
   els.routeButtons.forEach((btn) => {
 
@@ -362,8 +360,6 @@ function getProgramOptions(prog) {
 
 
 
-  // รวมค่าผลสอบมาตรฐาน (ผ่าน, ไม่ผ่าน, ขาดสอบ) ไว้เสมอ
-
   const results = Array.from(new Set([...STANDARD_RESULTS, ...dynamicResults]));
 
 
@@ -419,8 +415,6 @@ function syncResultButtons() {
     const val = btn.dataset.result || '';
 
     const isActive = val === current;
-
-
 
     if (isActive) {
 
@@ -650,13 +644,19 @@ function applyFilters() {
 
 
 
+function formatPercent(count, total) {
+
+  if (!total) return '0%';
+
+  return `${((count / total) * 100).toFixed(1)}%`;
+
+}
+
+
+
 function renderKPI(items, sheetTotal) {
 
   const total = items.length;
-
-  const pending = items.filter((d) => d.evalStatus.includes('รอ')).length;
-
-  const evaluated = total - pending;
 
   const pass = items.filter((d) => String(d.result || '').trim() === 'ผ่าน').length;
 
@@ -666,7 +666,11 @@ function renderKPI(items, sheetTotal) {
 
 
 
-  const scores = items.map((d) => d.interviewTotal).filter((v) => typeof v === 'number' && Number.isFinite(v));
+  const scores = items
+
+    .map((d) => d.interviewTotal)
+
+    .filter((v) => typeof v === 'number' && Number.isFinite(v));
 
   const avg = scores.length ? (scores.reduce((a, b) => a + b, 0) / scores.length).toFixed(2) : '-';
 
@@ -674,15 +678,27 @@ function renderKPI(items, sheetTotal) {
 
   els.kpiTotal.textContent = total.toLocaleString('th-TH');
 
-  els.kpiSheetTotal.textContent = `ในชีตทั้งหมด: ${sheetTotal} คน`;
+  els.kpiSheetTotal.textContent = `ในชีตทั้งหมด: ${sheetTotal.toLocaleString('th-TH')} คน`;
 
-  els.kpiEvaluated.textContent = evaluated.toLocaleString('th-TH');
 
-  els.kpiPending.textContent = `รอประเมิน: ${pending} คน`;
 
   els.kpiPass.textContent = pass.toLocaleString('th-TH');
 
-  els.kpiFail.textContent = `ไม่ผ่าน: ${fail} · ขาดสอบ: ${absent}`;
+  els.kpiPassPct.textContent = `${formatPercent(pass, total)} ของรายการที่แสดง`;
+
+
+
+  els.kpiFail.textContent = fail.toLocaleString('th-TH');
+
+  els.kpiFailPct.textContent = `${formatPercent(fail, total)} ของรายการที่แสดง`;
+
+
+
+  els.kpiAbsent.textContent = absent.toLocaleString('th-TH');
+
+  els.kpiAbsentPct.textContent = `${formatPercent(absent, total)} ของรายการที่แสดง`;
+
+
 
   els.kpiAvg.textContent = avg;
 
