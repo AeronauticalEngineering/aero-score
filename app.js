@@ -1,6 +1,6 @@
 const API_URL = 'https://script.google.com/macros/s/AKfycbyDmT2VgLvVKMjztelDKNkFoakcF_Ns-8O-g7Hx-xgnVWtBli57QRmB29p9Qy8KzSpW/exec';
 
-const CACHE_KEY = 'score_interview_by_program_v5';
+const CACHE_KEY = 'score_interview_by_program_v6';
 
 
 
@@ -104,9 +104,23 @@ const els = {
 
 
 
+function renderIcons() {
+
+  if (window.lucide && typeof window.lucide.createIcons === 'function') {
+
+    window.lucide.createIcons();
+
+  }
+
+}
+
+
+
 function init() {
 
   bindEvents();
+
+  renderIcons();
 
 
 
@@ -342,8 +356,6 @@ function getProgramOptions(prog) {
 
   const meta = programsMeta[prog] || {};
 
-
-
   const categories = meta.categories?.length
 
     ? meta.categories
@@ -361,8 +373,6 @@ function getProgramOptions(prog) {
 
 
   const results = Array.from(new Set([...STANDARD_RESULTS, ...dynamicResults]));
-
-
 
   return { categories, results, sheetTotal: items.length };
 
@@ -415,8 +425,6 @@ function syncResultButtons() {
     const val = btn.dataset.result || '';
 
     const isActive = val === current;
-
-
 
     if (isActive) {
 
@@ -600,8 +608,6 @@ function applyFilters() {
 
     if (state.result && String(item.result || '').trim() !== state.result) return false;
 
-
-
     if (state.categories) {
 
       if (state.categories.size === 0) return false;
@@ -609,8 +615,6 @@ function applyFilters() {
       if (!state.categories.has(item.category)) return false;
 
     }
-
-
 
     if (state.routeFilter === 'HAS_ROUTE' && !hasRouteValue(item)) return false;
 
@@ -644,6 +648,8 @@ function applyFilters() {
 
   els.resultSummary.textContent = `หลักสูตร ${activeProgram}: แสดง ${filteredData.length} / ${programItems.length} รายการ`;
 
+  renderIcons();
+
 }
 
 
@@ -667,8 +673,6 @@ function renderKPI(items, sheetTotal) {
   const fail = items.filter((d) => String(d.result || '').trim() === 'ไม่ผ่าน').length;
 
   const absent = items.filter((d) => String(d.result || '').trim() === 'ขาดสอบ').length;
-
-
 
   const scores = items
 
@@ -778,9 +782,11 @@ function renderMobileCards(items) {
 
 
 
-        <button type="button" data-index="${idx}" class="btn-detail w-full py-2.5 rounded-xl bg-navy-800 hover:bg-navy-900 active:scale-[0.99] text-white text-xs font-bold transition">
+        <button type="button" data-index="${idx}" class="btn-detail w-full py-2.5 rounded-xl bg-navy-800 hover:bg-navy-900 active:scale-[0.99] text-white text-xs font-bold transition flex items-center justify-center gap-1.5">
 
-          ดูรายละเอียดคะแนนทั้งหมด
+          <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+
+          <span>ดูรายละเอียดคะแนนทั้งหมด</span>
 
         </button>
 
@@ -862,7 +868,13 @@ function renderTable(items) {
 
         <td class="px-4 py-3 whitespace-nowrap text-center">
 
-          <button type="button" data-index="${idx}" class="btn-detail px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-navy-800 hover:text-white text-navy-800 text-xs font-semibold transition">ดูคะแนน</button>
+          <button type="button" data-index="${idx}" class="btn-detail inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-navy-800 hover:text-white text-navy-800 text-xs font-semibold transition">
+
+            <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+
+            <span>ดูคะแนน</span>
+
+          </button>
 
         </td>
 
@@ -888,6 +900,8 @@ function openModal(item) {
 
   if (!item) return;
 
+
+
   els.modalBadge.textContent = `${item.program} · คิว ${item.queue}`;
 
   els.modalTitle.textContent = `${item.nameTh} (${item.id})`;
@@ -898,15 +912,33 @@ function openModal(item) {
 
   const detailsHtml = item.details?.length
 
-    ? `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${item.details.map((d) => `
+    ? `
 
-        <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200/70">
+      <div class="space-y-2">
 
-          <span class="text-xs text-slate-600">${escapeHtml(d.label)}</span>
+        <div class="flex items-center gap-1.5 text-xs font-bold text-slate-500">
 
-          <span class="text-sm font-bold text-navy-800">${escapeHtml(String(d.value))}</span>
+          <i data-lucide="list-checks" class="w-3.5 h-3.5"></i>
 
-        </div>`).join('')}</div>`
+          <span>คะแนนย่อยตามเกณฑ์</span>
+
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+
+          ${item.details.map((d) => `
+
+            <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200/70">
+
+              <span class="text-xs text-slate-600">${escapeHtml(d.label)}</span>
+
+              <span class="text-sm font-bold text-navy-800">${escapeHtml(String(d.value))}</span>
+
+            </div>`).join('')}
+
+        </div>
+
+      </div>`
 
     : '';
 
@@ -914,9 +946,33 @@ function openModal(item) {
 
   const photosHtml = item.photos?.length
 
-    ? `<div class="flex flex-wrap gap-2">${item.photos.map((p) => `
+    ? `
 
-        <a href="${escapeAttr(p.url)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-aero-50 hover:bg-aero-500 hover:text-white text-aero-600 border border-aero-500/30 text-xs font-semibold transition">${escapeHtml(p.label)} ↗</a>`).join('')}</div>`
+      <div class="space-y-2">
+
+        <div class="flex items-center gap-1.5 text-xs font-bold text-slate-500">
+
+          <i data-lucide="image" class="w-3.5 h-3.5"></i>
+
+          <span>รูปถ่ายหลักฐาน</span>
+
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+
+          ${item.photos.map((p) => `
+
+            <a href="${escapeAttr(p.url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-aero-50 hover:bg-aero-500 hover:text-white text-aero-600 border border-aero-500/30 text-xs font-semibold transition">
+
+              <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+
+              <span>${escapeHtml(p.label)}</span>
+
+            </a>`).join('')}
+
+        </div>
+
+      </div>`
 
     : '';
 
@@ -926,27 +982,79 @@ function openModal(item) {
 
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
 
-      <div class="p-3 rounded-xl bg-slate-50 border"><div class="text-xs text-slate-500">เส้นทาง</div><div class="font-bold text-navy-800">${escapeHtml(item.route || '-')}</div></div>
+      <div class="p-3 rounded-xl bg-slate-50 border">
 
-      <div class="p-3 rounded-xl bg-slate-50 border"><div class="text-xs text-slate-500">ผลสอบ</div><div class="font-bold text-aero-600">${escapeHtml(item.result)}</div></div>
+        <div class="flex items-center gap-1 text-xs text-slate-500"><i data-lucide="route" class="w-3 h-3"></i>เส้นทาง</div>
 
-      <div class="p-3 rounded-xl bg-slate-50 border"><div class="text-xs text-slate-500">รวมข้อเขียน</div><div class="font-bold text-navy-800">${item.writtenScore ?? '-'}</div></div>
+        <div class="font-bold text-navy-800 mt-0.5">${escapeHtml(item.route || '-')}</div>
 
-      <div class="p-3 rounded-xl bg-slate-50 border"><div class="text-xs text-slate-500">รวมสัมภาษณ์</div><div class="font-bold text-navy-800">${item.interviewTotal ?? '-'}</div></div>
+      </div>
+
+      <div class="p-3 rounded-xl bg-slate-50 border">
+
+        <div class="flex items-center gap-1 text-xs text-slate-500"><i data-lucide="badge-check" class="w-3 h-3"></i>ผลสอบ</div>
+
+        <div class="font-bold text-aero-600 mt-0.5">${escapeHtml(item.result)}</div>
+
+      </div>
+
+      <div class="p-3 rounded-xl bg-slate-50 border">
+
+        <div class="flex items-center gap-1 text-xs text-slate-500"><i data-lucide="pen-line" class="w-3 h-3"></i>รวมข้อเขียน</div>
+
+        <div class="font-bold text-navy-800 mt-0.5">${item.writtenScore ?? '-'}</div>
+
+      </div>
+
+      <div class="p-3 rounded-xl bg-slate-50 border">
+
+        <div class="flex items-center gap-1 text-xs text-slate-500"><i data-lucide="mic" class="w-3 h-3"></i>รวมสัมภาษณ์</div>
+
+        <div class="font-bold text-navy-800 mt-0.5">${item.interviewTotal ?? '-'}</div>
+
+      </div>
 
     </div>
 
     ${detailsHtml}
 
-    <div class="p-3 rounded-xl bg-slate-50 border"><div class="text-xs font-bold text-slate-500">กรรมการผู้ประเมิน</div><div class="mt-1 whitespace-pre-line">${escapeHtml(item.committee)}</div></div>
+    <div class="p-3 rounded-xl bg-slate-50 border">
 
-    <div class="p-3 rounded-xl bg-amber-50/70 border border-amber-200"><div class="text-xs font-bold text-amber-800">ข้อเสนอแนะกรรมการ</div><div class="mt-1 whitespace-pre-line">${escapeHtml(item.comment)}</div></div>
+      <div class="flex items-center gap-1.5 text-xs font-bold text-slate-500">
+
+        <i data-lucide="users" class="w-3.5 h-3.5"></i>
+
+        <span>กรรมการผู้ประเมิน</span>
+
+      </div>
+
+      <div class="mt-1 whitespace-pre-line">${escapeHtml(item.committee)}</div>
+
+    </div>
+
+    <div class="p-3 rounded-xl bg-amber-50/70 border border-amber-200">
+
+      <div class="flex items-center gap-1.5 text-xs font-bold text-amber-800">
+
+        <i data-lucide="message-square" class="w-3.5 h-3.5"></i>
+
+        <span>ข้อเสนอแนะกรรมการ</span>
+
+      </div>
+
+      <div class="mt-1 whitespace-pre-line">${escapeHtml(item.comment)}</div>
+
+    </div>
 
     ${photosHtml}
 
   `;
 
+
+
   els.detailModal.classList.remove('hidden');
+
+  renderIcons();
 
 }
 
@@ -970,11 +1078,15 @@ function exportActiveProgramCsv() {
 
   }
 
+
+
   const headers = ['หลักสูตร', 'รหัสผู้สมัคร', 'คิว', 'ชื่อ-สกุล', 'ประเภท', 'เส้นทาง', 'ผลสอบ', 'รวมข้อเขียน', 'รวมสัมภาษณ์', 'โต๊ะสัมภาษณ์'];
 
   const rows = filteredData.map((d) => [d.program, d.id, d.queue, d.nameTh, d.category, d.route, d.result, d.writtenScore ?? '', d.interviewTotal ?? '', d.table]);
 
   const csv = '\uFEFF' + [headers, ...rows].map((r) => r.map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+
+
 
   const a = document.createElement('a');
 
