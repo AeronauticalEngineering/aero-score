@@ -1,6 +1,6 @@
 const API_URL = 'https://script.google.com/macros/s/AKfycbyDmT2VgLvVKMjztelDKNkFoakcF_Ns-8O-g7Hx-xgnVWtBli57QRmB29p9Qy8KzSpW/exec';
 
-const CACHE_KEY = 'score_interview_by_program_v1';
+const CACHE_KEY = 'score_interview_by_program_v2';
 
 
 
@@ -16,11 +16,13 @@ let filteredData = [];
 
 
 
+// routeFilter: 'ALL' | 'HAS_ROUTE' | 'NO_ROUTE'
+
 const filtersByProgram = {
 
-  PAE: { search: '', result: '', categories: null, routes: null },
+  PAE: { search: '', result: '', categories: null, routeFilter: 'ALL' },
 
-  ANE: { search: '', result: '', categories: null, routes: null },
+  ANE: { search: '', result: '', categories: null, routeFilter: 'ALL' },
 
 };
 
@@ -52,15 +54,11 @@ const els = {
 
   categoryChips: document.getElementById('categoryChips'),
 
-  routeChips: document.getElementById('routeChips'),
-
   btnCategoryAll: document.getElementById('btnCategoryAll'),
 
   btnCategoryClear: document.getElementById('btnCategoryClear'),
 
-  btnRouteAll: document.getElementById('btnRouteAll'),
-
-  btnRouteClear: document.getElementById('btnRouteClear'),
+  routeButtons: document.querySelectorAll('.route-btn'),
 
   tableBody: document.getElementById('tableBody'),
 
@@ -190,27 +188,19 @@ function bindEvents() {
 
 
 
-  els.btnRouteAll.addEventListener('click', () => {
+  // Single-select เส้นทาง: ALL | HAS_ROUTE | NO_ROUTE
 
-    const opts = getProgramOptions(activeProgram).routes;
+  els.routeButtons.forEach((btn) => {
 
-    filtersByProgram[activeProgram].routes = new Set(opts);
+    btn.addEventListener('click', () => {
 
-    renderFiltersForActiveProgram();
+      filtersByProgram[activeProgram].routeFilter = btn.dataset.route;
 
-    applyFilters();
+      syncRouteButtons();
 
-  });
+      applyFilters();
 
-
-
-  els.btnRouteClear.addEventListener('click', () => {
-
-    filtersByProgram[activeProgram].routes = new Set();
-
-    renderFiltersForActiveProgram();
-
-    applyFilters();
+    });
 
   });
 
@@ -296,12 +286,6 @@ function applyPayload(payload, fromCache) {
 
     }
 
-    if (filtersByProgram[prog].routes === null) {
-
-      filtersByProgram[prog].routes = new Set(opts.routes);
-
-    }
-
   });
 
 
@@ -336,16 +320,6 @@ function getProgramOptions(prog) {
 
 
 
-  const routesRaw = meta.routes?.length
-
-    ? meta.routes
-
-    : uniqueSorted(items.map((d) => d.route).filter(Boolean));
-
-  const routes = items.some((d) => !d.route) ? [...routesRaw, '__EMPTY__'] : routesRaw;
-
-
-
   const results = meta.results?.length
 
     ? meta.results
@@ -354,7 +328,7 @@ function getProgramOptions(prog) {
 
 
 
-  return { categories, routes, results, sheetTotal: items.length };
+  return { categories, results, sheetTotal: items.length };
 
 }
 
@@ -396,6 +370,26 @@ function syncProgramUI() {
 
 
 
+function syncRouteButtons() {
+
+  const current = filtersByProgram[activeProgram].routeFilter || 'ALL';
+
+  els.routeButtons.forEach((btn) => {
+
+    const isActive = btn.dataset.route === current;
+
+    btn.className = isActive
+
+      ? 'route-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-aero-500 text-white shadow-xs transition'
+
+      : 'route-btn px-4 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
+
+  });
+
+}
+
+
+
 function renderFiltersForActiveProgram() {
 
   const state = filtersByProgram[activeProgram];
@@ -428,15 +422,7 @@ function renderFiltersForActiveProgram() {
 
 
 
-  renderChips(els.routeChips, opts.routes, state.routes, (val) => (val === '__EMPTY__' ? '(ยังไม่ระบุเส้นทาง)' : val), (val) => {
-
-    toggleSet(state.routes, val);
-
-    renderFiltersForActiveProgram();
-
-    applyFilters();
-
-  });
+  syncRouteButtons();
 
 }
 
@@ -492,6 +478,16 @@ function toggleSet(set, value) {
 
 
 
+function hasRouteValue(item) {
+
+  const val = String(item.route ?? '').trim();
+
+  return val !== '' && val !== '-';
+
+}
+
+
+
 function applyFilters() {
 
   const state = filtersByProgram[activeProgram];
@@ -518,15 +514,9 @@ function applyFilters() {
 
 
 
-    if (state.routes) {
+    if (state.routeFilter === 'HAS_ROUTE' && !hasRouteValue(item)) return false;
 
-      if (state.routes.size === 0) return false;
-
-      const routeKey = item.route || '__EMPTY__';
-
-      if (!state.routes.has(routeKey)) return false;
-
-    }
+    if (state.routeFilter === 'NO_ROUTE' && hasRouteValue(item)) return false;
 
 
 
