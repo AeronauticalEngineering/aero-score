@@ -250,25 +250,37 @@
 
 
 
-      <!-- Multi-select: เส้นทางทั้งหมด -->
+      <!-- Single-select: เส้นทาง (ทั้งหมด / มีเส้นทาง / ไม่มีเส้นทาง) -->
 
       <div class="pt-2 border-t border-slate-100 space-y-2">
 
         <div class="flex flex-wrap items-center justify-between gap-2">
 
-          <span class="text-xs font-bold text-navy-800">กรองตามเส้นทาง (เลือกได้หลายรายการ)</span>
-
-          <div class="flex items-center gap-2 text-xs">
-
-            <button id="btnRouteAll" type="button" class="px-2.5 py-1 rounded-lg bg-aero-500 text-white font-semibold">เลือกทั้งหมด</button>
-
-            <button id="btnRouteClear" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200">ล้าง</button>
-
-          </div>
+          <span class="text-xs font-bold text-navy-800">กรองตามเส้นทาง</span>
 
         </div>
 
-        <div id="routeChips" class="flex flex-wrap gap-2"></div>
+        <div id="routeToggleGroup" class="inline-flex flex-wrap gap-2">
+
+          <button type="button" data-route="ALL" class="route-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-aero-500 text-white shadow-xs transition">
+
+            ทั้งหมด
+
+          </button>
+
+          <button type="button" data-route="HAS_ROUTE" class="route-btn px-4 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
+
+            มีเส้นทาง
+
+          </button>
+
+          <button type="button" data-route="NO_ROUTE" class="route-btn px-4 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
+
+            ไม่มีเส้นทาง
+
+          </button>
+
+        </div>
 
       </div>
 
