@@ -12,6 +12,8 @@
 
   <script src="https://cdn.tailwindcss.com"></script>
 
+  <script src="https://unpkg.com/lucide@latest"></script>
+
   <link rel="preconnect" href="https://fonts.googleapis.com" />
 
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -56,7 +58,11 @@
 
       <div class="flex items-center gap-3">
 
-        <div class="w-10 h-10 rounded-xl bg-aero-500 flex items-center justify-center font-bold text-lg shadow">AE</div>
+        <div class="w-10 h-10 rounded-xl bg-aero-500 flex items-center justify-center font-bold text-lg shadow">
+
+          <i data-lucide="plane" class="w-5 h-5 text-white"></i>
+
+        </div>
 
         <div>
 
@@ -74,15 +80,19 @@
 
         <span id="lastUpdated" class="text-xs text-slate-300 hidden sm:inline">กำลังโหลด...</span>
 
-        <button id="btnExportCsv" type="button" class="px-3 py-2 rounded-lg bg-navy-700 hover:bg-navy-900 border border-slate-600 text-white text-xs sm:text-sm font-medium transition">
+        <button id="btnExportCsv" type="button" class="px-3 py-2 rounded-lg bg-navy-700 hover:bg-navy-900 border border-slate-600 text-white text-xs sm:text-sm font-medium transition flex items-center gap-1.5">
 
-          Export หลักสูตรนี้
+          <i data-lucide="download" class="w-4 h-4"></i>
+
+          <span>Export หลักสูตรนี้</span>
 
         </button>
 
         <button id="btnRefresh" type="button" class="px-3 py-2 rounded-lg bg-aero-500 hover:bg-aero-600 text-white text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
 
-          <span>↻</span><span>รีเฟรช</span>
+          <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+
+          <span>รีเฟรช</span>
 
         </button>
 
@@ -100,6 +110,8 @@
 
         <button data-program="PAE" type="button" class="program-tab px-4 py-2 rounded-xl text-sm font-bold transition flex items-center gap-2 bg-aero-500 text-white">
 
+          <i data-lucide="graduation-cap" class="w-4 h-4"></i>
+
           <span>หลักสูตร PAE</span>
 
           <span id="tabCountPAE" class="text-xs px-2 py-0.5 rounded-full bg-black/20">0</span>
@@ -107,6 +119,8 @@
         </button>
 
         <button data-program="ANE" type="button" class="program-tab px-4 py-2 rounded-xl text-sm font-bold transition flex items-center gap-2 text-slate-300 hover:bg-navy-700">
+
+          <i data-lucide="compass" class="w-4 h-4"></i>
 
           <span>หลักสูตร ANE</span>
 
@@ -136,7 +150,7 @@
 
       </div>
 
-      <div id="resultSummary" class="text-xs text-slate-500">กำลังเตรียมข้อมูล...</div>
+      <div id="resultSummary" class="text-xs text-slate-500 flex items-center gap-1.5">กำลังเตรียมข้อมูล...</div>
 
     </div>
 
@@ -148,7 +162,13 @@
 
       <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm border-l-4 border-l-navy-800">
 
-        <p class="text-xs font-medium text-slate-500">ทั้งหมด</p>
+        <div class="flex items-center justify-between">
+
+          <p class="text-xs font-medium text-slate-500">ทั้งหมด</p>
+
+          <i data-lucide="users" class="w-4 h-4 text-navy-800/70"></i>
+
+        </div>
 
         <p id="kpiTotal" class="text-2xl sm:text-3xl font-bold text-navy-800 mt-1">-</p>
 
@@ -160,7 +180,13 @@
 
       <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm border-l-4 border-l-emerald-600">
 
-        <p class="text-xs font-medium text-slate-500">ผ่าน</p>
+        <div class="flex items-center justify-between">
+
+          <p class="text-xs font-medium text-slate-500">ผ่าน</p>
+
+          <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600"></i>
+
+        </div>
 
         <p id="kpiPass" class="text-2xl sm:text-3xl font-bold text-emerald-700 mt-1">-</p>
 
@@ -172,7 +198,13 @@
 
       <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm border-l-4 border-l-rose-600">
 
-        <p class="text-xs font-medium text-slate-500">ไม่ผ่าน</p>
+        <div class="flex items-center justify-between">
+
+          <p class="text-xs font-medium text-slate-500">ไม่ผ่าน</p>
+
+          <i data-lucide="x-circle" class="w-4 h-4 text-rose-600"></i>
+
+        </div>
 
         <p id="kpiFail" class="text-2xl sm:text-3xl font-bold text-rose-700 mt-1">-</p>
 
@@ -184,7 +216,13 @@
 
       <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm border-l-4 border-l-amber-500">
 
-        <p class="text-xs font-medium text-slate-500">ขาดสอบ</p>
+        <div class="flex items-center justify-between">
+
+          <p class="text-xs font-medium text-slate-500">ขาดสอบ</p>
+
+          <i data-lucide="user-x" class="w-4 h-4 text-amber-500"></i>
+
+        </div>
 
         <p id="kpiAbsent" class="text-2xl sm:text-3xl font-bold text-amber-600 mt-1">-</p>
 
@@ -196,7 +234,13 @@
 
       <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm border-l-4 border-l-sky-600 col-span-2 md:col-span-1">
 
-        <p class="text-xs font-medium text-slate-500">คะแนนสัมภาษณ์เฉลี่ย</p>
+        <div class="flex items-center justify-between">
+
+          <p class="text-xs font-medium text-slate-500">คะแนนสัมภาษณ์เฉลี่ย</p>
+
+          <i data-lucide="bar-chart-3" class="w-4 h-4 text-sky-600"></i>
+
+        </div>
 
         <p id="kpiAvg" class="text-2xl sm:text-3xl font-bold text-sky-700 mt-1">-</p>
 
@@ -216,7 +260,13 @@
 
         <div class="md:col-span-2">
 
-          <label for="searchInput" class="block text-xs font-semibold text-slate-600 mb-1">ค้นหาในหลักสูตรนี้</label>
+          <label for="searchInput" class="flex items-center gap-1.5 text-xs font-semibold text-slate-600 mb-1">
+
+            <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400"></i>
+
+            <span>ค้นหาในหลักสูตรนี้</span>
+
+          </label>
 
           <input id="searchInput" type="text" placeholder="ชื่อ-สกุล, รหัสผู้สมัคร, คิว, โต๊ะ, กรรมการ..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-aero-500" />
 
@@ -224,7 +274,13 @@
 
         <div>
 
-          <label for="filterResult" class="block text-xs font-semibold text-slate-600 mb-1">ผลสอบ (เลือกด่วน)</label>
+          <label for="filterResult" class="flex items-center gap-1.5 text-xs font-semibold text-slate-600 mb-1">
+
+            <i data-lucide="filter" class="w-3.5 h-3.5 text-slate-400"></i>
+
+            <span>ผลสอบ (เลือกด่วน)</span>
+
+          </label>
 
           <select id="filterResult" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-aero-500">
 
@@ -248,7 +304,13 @@
 
       <div class="pt-2 border-t border-slate-100 space-y-2">
 
-        <span class="text-xs font-bold text-navy-800 block">กรองตามผลสอบ</span>
+        <span class="flex items-center gap-1.5 text-xs font-bold text-navy-800">
+
+          <i data-lucide="clipboard-check" class="w-3.5 h-3.5 text-navy-700"></i>
+
+          <span>กรองตามผลสอบ</span>
+
+        </span>
 
         <div id="resultToggleGroup" class="inline-flex flex-wrap gap-2">
 
@@ -272,7 +334,13 @@
 
         <div class="flex flex-wrap items-center justify-between gap-2">
 
-          <span class="text-xs font-bold text-navy-800">กรองตามประเภท (เลือกได้หลายรายการ)</span>
+          <span class="flex items-center gap-1.5 text-xs font-bold text-navy-800">
+
+            <i data-lucide="tags" class="w-3.5 h-3.5 text-navy-700"></i>
+
+            <span>กรองตามประเภท (เลือกได้หลายรายการ)</span>
+
+          </span>
 
           <div class="flex items-center gap-2 text-xs">
 
@@ -294,7 +362,13 @@
 
       <div class="pt-2 border-t border-slate-100 space-y-2">
 
-        <span class="text-xs font-bold text-navy-800 block">กรองตามเส้นทาง</span>
+        <span class="flex items-center gap-1.5 text-xs font-bold text-navy-800">
+
+          <i data-lucide="route" class="w-3.5 h-3.5 text-navy-700"></i>
+
+          <span>กรองตามเส้นทาง</span>
+
+        </span>
 
         <div id="routeToggleGroup" class="inline-flex flex-wrap gap-2">
 
@@ -316,7 +390,7 @@
 
 
 
-    <!-- Mobile Card View (แสดงอัตโนมัติบนมือถือ < md) -->
+    <!-- Mobile Card View -->
 
     <section id="mobileCards" class="md:hidden space-y-3">
 
@@ -326,7 +400,7 @@
 
 
 
-    <!-- Desktop Table View (แสดงบนแท็บเล็ตและคอมพิวเตอร์ >= md) -->
+    <!-- Desktop Table View -->
 
     <section class="hidden md:block bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
 
@@ -338,19 +412,47 @@
 
             <tr>
 
-              <th class="px-4 py-3.5">รหัส / คิว</th>
+              <th class="px-4 py-3.5">
 
-              <th class="px-4 py-3.5">ชื่อ-สกุล</th>
+                <span class="inline-flex items-center gap-1.5"><i data-lucide="hash" class="w-3.5 h-3.5 text-slate-300"></i>รหัส / คิว</span>
 
-              <th class="px-4 py-3.5">ประเภท</th>
+              </th>
 
-              <th class="px-4 py-3.5 text-center">ข้อเขียน</th>
+              <th class="px-4 py-3.5">
 
-              <th class="px-4 py-3.5 text-center">สัมภาษณ์</th>
+                <span class="inline-flex items-center gap-1.5"><i data-lucide="user" class="w-3.5 h-3.5 text-slate-300"></i>ชื่อ-สกุล</span>
 
-              <th class="px-4 py-3.5">เส้นทาง</th>
+              </th>
 
-              <th class="px-4 py-3.5 text-center">ผลสอบ</th>
+              <th class="px-4 py-3.5">
+
+                <span class="inline-flex items-center gap-1.5"><i data-lucide="tag" class="w-3.5 h-3.5 text-slate-300"></i>ประเภท</span>
+
+              </th>
+
+              <th class="px-4 py-3.5 text-center">
+
+                <span class="inline-flex items-center justify-center gap-1.5"><i data-lucide="pen-line" class="w-3.5 h-3.5 text-slate-300"></i>ข้อเขียน</span>
+
+              </th>
+
+              <th class="px-4 py-3.5 text-center">
+
+                <span class="inline-flex items-center justify-center gap-1.5"><i data-lucide="mic" class="w-3.5 h-3.5 text-slate-300"></i>สัมภาษณ์</span>
+
+              </th>
+
+              <th class="px-4 py-3.5">
+
+                <span class="inline-flex items-center gap-1.5"><i data-lucide="route" class="w-3.5 h-3.5 text-slate-300"></i>เส้นทาง</span>
+
+              </th>
+
+              <th class="px-4 py-3.5 text-center">
+
+                <span class="inline-flex items-center justify-center gap-1.5"><i data-lucide="badge-check" class="w-3.5 h-3.5 text-slate-300"></i>ผลสอบ</span>
+
+              </th>
 
               <th class="px-4 py-3.5 text-center">รายละเอียด</th>
 
@@ -392,7 +494,11 @@
 
         </div>
 
-        <button id="btnCloseModal" type="button" class="text-slate-300 hover:text-white text-2xl leading-none px-1">&times;</button>
+        <button id="btnCloseModal" type="button" class="text-slate-300 hover:text-white p-1 rounded-lg hover:bg-white/10 transition" aria-label="ปิดหน้าต่าง">
+
+          <i data-lucide="x" class="w-5 h-5"></i>
+
+        </button>
 
       </div>
 
