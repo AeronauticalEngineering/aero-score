@@ -1,6 +1,6 @@
 const API_URL = 'https://script.google.com/macros/s/AKfycbyDmT2VgLvVKMjztelDKNkFoakcF_Ns-8O-g7Hx-xgnVWtBli57QRmB29p9Qy8KzSpW/exec';
 
-const CACHE_KEY = 'score_interview_by_program_v4';
+const CACHE_KEY = 'score_interview_by_program_v5';
 
 
 
@@ -19,10 +19,6 @@ let programsMeta = {};
 let filteredData = [];
 
 
-
-// routeFilter: 'ALL' | 'HAS_ROUTE' | 'NO_ROUTE'
-
-// result: '' | 'ผ่าน' | 'ไม่ผ่าน' | 'ขาดสอบ' | ...
 
 const filtersByProgram = {
 
@@ -67,6 +63,8 @@ const els = {
   btnCategoryClear: document.getElementById('btnCategoryClear'),
 
   routeButtons: document.querySelectorAll('.route-btn'),
+
+  mobileCards: document.getElementById('mobileCards'),
 
   tableBody: document.getElementById('tableBody'),
 
@@ -268,6 +266,8 @@ async function fetchData(forceShowLoading) {
 
     els.tableBody.innerHTML = `<tr><td colspan="8" class="px-4 py-10 text-center text-slate-400">กำลังซิงก์ข้อมูล...</td></tr>`;
 
+    els.mobileCards.innerHTML = `<div class="bg-white rounded-2xl p-8 text-center text-slate-400 border border-slate-200">กำลังซิงก์ข้อมูล...</div>`;
+
   }
 
 
@@ -415,6 +415,8 @@ function syncResultButtons() {
     const val = btn.dataset.result || '';
 
     const isActive = val === current;
+
+
 
     if (isActive) {
 
@@ -636,6 +638,8 @@ function applyFilters() {
 
   renderKPI(filteredData, programItems.length);
 
+  renderMobileCards(filteredData);
+
   renderTable(filteredData);
 
   els.resultSummary.textContent = `หลักสูตร ${activeProgram}: แสดง ${filteredData.length} / ${programItems.length} รายการ`;
@@ -680,27 +684,119 @@ function renderKPI(items, sheetTotal) {
 
   els.kpiSheetTotal.textContent = `ในชีตทั้งหมด: ${sheetTotal.toLocaleString('th-TH')} คน`;
 
-
-
   els.kpiPass.textContent = pass.toLocaleString('th-TH');
 
   els.kpiPassPct.textContent = `${formatPercent(pass, total)} ของรายการที่แสดง`;
-
-
 
   els.kpiFail.textContent = fail.toLocaleString('th-TH');
 
   els.kpiFailPct.textContent = `${formatPercent(fail, total)} ของรายการที่แสดง`;
 
-
-
   els.kpiAbsent.textContent = absent.toLocaleString('th-TH');
 
   els.kpiAbsentPct.textContent = `${formatPercent(absent, total)} ของรายการที่แสดง`;
 
-
-
   els.kpiAvg.textContent = avg;
+
+}
+
+
+
+function renderMobileCards(items) {
+
+  if (!items.length) {
+
+    els.mobileCards.innerHTML = `<div class="bg-white rounded-2xl p-8 text-center text-slate-400 border border-slate-200">ไม่พบข้อมูลตามตัวกรองของหลักสูตร ${escapeHtml(activeProgram)}</div>`;
+
+    return;
+
+  }
+
+
+
+  els.mobileCards.innerHTML = items.map((item, idx) => {
+
+    const writtenText = item.writtenScore !== null
+
+      ? (item.writtenMax ? `${item.writtenScore}/${item.writtenMax}` : item.writtenScore)
+
+      : '-';
+
+    const interviewText = item.interviewTotal !== null ? item.interviewTotal : '-';
+
+
+
+    return `
+
+      <article class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm space-y-3">
+
+        <div class="flex items-start justify-between gap-2">
+
+          <div>
+
+            <div class="text-xs font-semibold text-slate-400">${escapeHtml(item.id || '-')} · คิว ${escapeHtml(item.queue)}</div>
+
+            <h3 class="text-base font-bold text-navy-800 leading-snug mt-0.5">${escapeHtml(item.nameTh || '-')}</h3>
+
+            <div class="text-xs text-slate-500">${escapeHtml(item.category)}</div>
+
+          </div>
+
+          <span class="shrink-0 inline-block text-xs font-bold px-2.5 py-1 rounded-full ${getResultBadgeClass(item.result)}">${escapeHtml(item.result)}</span>
+
+        </div>
+
+
+
+        <div class="grid grid-cols-3 gap-2 text-center bg-slate-50 rounded-xl p-2.5 border border-slate-100">
+
+          <div>
+
+            <div class="text-[11px] text-slate-500">ข้อเขียน</div>
+
+            <div class="text-sm font-bold text-slate-700">${escapeHtml(String(writtenText))}</div>
+
+          </div>
+
+          <div class="border-x border-slate-200">
+
+            <div class="text-[11px] text-slate-500">สัมภาษณ์</div>
+
+            <div class="text-sm font-bold text-navy-800">${escapeHtml(String(interviewText))}</div>
+
+          </div>
+
+          <div>
+
+            <div class="text-[11px] text-slate-500">เส้นทาง</div>
+
+            <div class="text-xs font-semibold text-slate-700 truncate px-1">${escapeHtml(item.route || '-')}</div>
+
+          </div>
+
+        </div>
+
+
+
+        <button type="button" data-index="${idx}" class="btn-detail w-full py-2.5 rounded-xl bg-navy-800 hover:bg-navy-900 active:scale-[0.99] text-white text-xs font-bold transition">
+
+          ดูรายละเอียดคะแนนทั้งหมด
+
+        </button>
+
+      </article>
+
+    `;
+
+  }).join('');
+
+
+
+  els.mobileCards.querySelectorAll('.btn-detail').forEach((btn) => {
+
+    btn.addEventListener('click', () => openModal(filteredData[Number(btn.dataset.index)]));
+
+  });
 
 }
 
